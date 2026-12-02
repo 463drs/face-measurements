@@ -23,6 +23,12 @@ def union_box(*boxes: np.ndarray | Sequence[float] | None) -> np.ndarray:
     return np.concatenate([b[:, :2].min(0), b[:, 2:].max(0)])
 
 
+def box_area(boxes: np.ndarray) -> np.ndarray:
+    """Area of (..., 4) boxes -> (...); degenerate boxes (x2 < x1 or y2 < y1) have area 0."""
+    boxes = np.asarray(boxes)
+    return np.clip(boxes[..., 2] - boxes[..., 0], 0, None) * np.clip(boxes[..., 3] - boxes[..., 1], 0, None)
+
+
 def box_iou(boxes: np.ndarray, box: np.ndarray) -> np.ndarray:
     """IoU of each of (N, 4) `boxes` with a single (4,) `box` -> (N,) float32."""
     boxes = np.asarray(boxes, dtype=np.float32).reshape(-1, 4)
@@ -30,8 +36,7 @@ def box_iou(boxes: np.ndarray, box: np.ndarray) -> np.ndarray:
     iw = np.clip(np.minimum(boxes[:, 2], box[2]) - np.maximum(boxes[:, 0], box[0]), 0, None)
     ih = np.clip(np.minimum(boxes[:, 3], box[3]) - np.maximum(boxes[:, 1], box[1]), 0, None)
     inter = iw * ih
-    area = lambda b: np.clip(b[..., 2] - b[..., 0], 0, None) * np.clip(b[..., 3] - b[..., 1], 0, None)
-    union = area(boxes) + area(box) - inter
+    union = box_area(boxes) + box_area(box) - inter
     return np.divide(inter, union, out=np.zeros_like(inter), where=union > 0)
 
 

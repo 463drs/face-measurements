@@ -1,8 +1,10 @@
-"""Component registries: config name -> "module:Class", imported only when the component is built.
+"""Component registries: config name -> "module:attr", imported only when the component is built.
 
 Lazy on purpose: `import facemeasure` (config, data, detectors) must not load torch, which only the
 landmark models need.
 """
+import functools
+import inspect
 from importlib import import_module
 
 from .config import ComponentConfig
@@ -16,12 +18,13 @@ LANDMARK_MODELS = {
 }
 
 TARGET_SELECTORS = {
-    "gt_match": "facemeasure.selectors.gt_match:GTMatchSelector",
+    "gt_match": "facemeasure.selectors:gt_match",
+    "largest_face": "facemeasure.selectors:largest_face",
 }
 
 
-def resolve(registry: dict[str, str], name: str) -> type:
-    """Import and return the class registered under `name`."""
+def resolve(registry: dict[str, str], name: str):
+    """Import and return the class or function registered under `name`."""
     if name not in registry:
         raise KeyError(f"unknown component {name!r}; available: {sorted(registry)}")
     module, _, attr = registry[name].partition(":")
@@ -41,4 +44,7 @@ def build_landmark_model(spec: ComponentConfig):
 
 
 def build_selector(spec: ComponentConfig):
-    return build(TARGET_SELECTORS, spec)
+    """Selectors are functions: bind `spec.params` to them instead of calling with them."""
+    fn = resolve(TARGET_SELECTORS, spec.name)
+    inspect.signature(fn).bind_partial(**spec.params)  # unknown params fail here, not on the first image
+    return functools.partial(fn, **spec.params)

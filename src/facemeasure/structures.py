@@ -27,7 +27,7 @@ class Detection:
 
 class SelectionStatus(StrEnum):
     OK = "ok"
-    """A detection matched the annotated face."""
+    """A target detection was picked."""
     NO_DETECTION = "no_detection"
     """The detector returned nothing."""
     NO_MATCH = "no_match"
