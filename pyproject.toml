@@ -23,6 +23,11 @@ dependencies = [
 [project.optional-dependencies]
 # Only for scripts/download_300w.py (Activeloop Hub needs deeplake 3.x): pip install -e ".[data]"
 data = ["deeplake<4"]
+dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
