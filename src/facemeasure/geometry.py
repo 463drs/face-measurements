@@ -1,6 +1,6 @@
 """Box and crop helpers. Boxes are `x1, y1, x2, y2` in continuous pixel coordinates."""
 from typing import Literal, Sequence
-from .structures import CropResult
+from .structures import CropResult, NormalizedLandmarks
 
 import cv2
 import numpy as np
@@ -109,3 +109,30 @@ def crop_square(
     matrix.setflags(write=False)
     inverse.setflags(write=False)
     return CropResult(image=crop, matrix=matrix, inverse=inverse)
+
+
+
+def normalize_landmarks(landmarks: dict[str, np.ndarray]) -> NormalizedLandmarks:
+    c_r = landmarks["eye_r_center"][:2]
+    c_l = landmarks["eye_l_center"][:2]
+    c = (c_r + c_l) / 2
+    v = c_l - c_r
+    ipd = float(np.linalg.norm(v))
+    if ipd < 1.0:
+        raise ValueError(f"degenerate eye centers, ipd={ipd:.3f}px")
+
+    cos_psi, sin_psi = v / ipd
+    R = np.array([[cos_psi, sin_psi],
+                  [-sin_psi, cos_psi]])
+
+    names = list(landmarks)
+    P = np.stack([landmarks[n][:2] for n in names])     # (N, 2)
+    Q = (P - c) @ R.T / ipd     # (N, 2)
+    roll = float(np.degrees(np.arctan2(v[1], v[0])))
+    if abs(roll) > 60:  # or check that points["nose_tip"][1] > 0
+        raise ValueError(f"implausible roll {roll:.1f}°: mirrored image or swapped left/right?")
+    return NormalizedLandmarks(
+        points=dict(zip(names, Q)),
+        roll_deg=roll,
+        ipd_px=ipd,
+    )

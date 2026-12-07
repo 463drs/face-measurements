@@ -100,3 +100,9 @@ class Landmarks:
                                  f"got {getattr(sc, 'shape', type(sc).__name__)}")
             if not np.isfinite(sc).all():
                 raise ValueError("scores contain non-finite values")
+
+@dataclass(frozen=True)
+class NormalizedLandmarks:
+    points: dict[str, np.ndarray]
+    roll_deg: float
+    ipd_px: float
