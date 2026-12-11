@@ -18,7 +18,7 @@ class Detection:
     keypoints: np.ndarray | None = None
     """(K, 2) float32 `x, y` pixels, ordered as defined by `keypoint_schema`; None if unsupported."""
     keypoint_schema: str | None = None
-    """Name of the keypoint layout (e.g. "yunet5", "ibug68"); set iff `keypoints` is set."""
+    """Name of the keypoint layout (e.g. "yunet5"); set iff `keypoints` is set."""
 
     def __post_init__(self):
         if (self.keypoints is None) != (self.keypoint_schema is None):
@@ -30,13 +30,11 @@ class SelectionStatus(StrEnum):
     """A target detection was picked."""
     NO_DETECTION = "no_detection"
     """The detector returned nothing."""
-    NO_MATCH = "no_match"
-    """There were detections, but none passed the selector's matching criterion."""
 
 
 @dataclass(frozen=True)
 class Selection:
-    """Result of picking the annotated (target) face among detections, with diagnostics."""
+    """Result of picking the target face among detections."""
 
     status: SelectionStatus
     detection: Detection | None
@@ -44,11 +42,7 @@ class Selection:
     n_detections: int
     """How many detections the selector was given."""
     best_index: int | None = None
-    """Index (in the input list) of the best candidate, even if it was rejected; None if no detections."""
-    best_iou: float | None = None
-    """IoU of the best candidate with `target_box`; None if no detections or the selector doesn't use IoU."""
-    target_box: np.ndarray | None = None
-    """(4,) float32 `x1, y1, x2, y2` box derived from `gt_points`, if the selector builds one."""
+    """Index of the picked detection in the input list; None if no detections."""
 
     def __post_init__(self):
         if (self.detection is not None) != (self.status == SelectionStatus.OK):
@@ -77,9 +71,9 @@ class Landmarks:
     points: np.ndarray
     """(N, 2) float32 `x, y` in original-image pixels, ordered as defined by `schema`. May lie outside the image."""
     schema: str
-    """Name of the point layout (e.g. "ibug68")."""
+    """Name of the point layout; a key of `schemas.SCHEMA_NUM_POINTS`."""
     scores: np.ndarray | None = None
-    """(N,) float32 per-point confidence (scale is model-specific, e.g. FAN heatmap peak); None if unsupported."""
+    """(N,) float32 per-point confidence (scale is model-specific); None if unsupported."""
     crop: CropResult | None = None
     """The crop the model ran on, for debugging/visualization; None if the model doesn't expose it."""
 

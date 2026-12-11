@@ -6,38 +6,10 @@ import cv2
 import numpy as np
 
 
-def points_to_box(points: np.ndarray) -> np.ndarray:
-    """(N, 2) points -> (4,) float32 tight bounding box."""
-    points = np.asarray(points, dtype=np.float32).reshape(-1, 2)
-    if len(points) == 0:
-        raise ValueError("cannot build a box from zero points")
-    return np.concatenate([points.min(0), points.max(0)])
-
-
-def union_box(*boxes: np.ndarray | Sequence[float] | None) -> np.ndarray:
-    """Smallest (4,) float32 box containing all given boxes; `None` entries are skipped."""
-    present = [np.asarray(b, dtype=np.float32).reshape(4) for b in boxes if b is not None]
-    if not present:
-        raise ValueError("union_box needs at least one box")
-    b = np.stack(present)
-    return np.concatenate([b[:, :2].min(0), b[:, 2:].max(0)])
-
-
 def box_area(boxes: np.ndarray) -> np.ndarray:
     """Area of (..., 4) boxes -> (...); degenerate boxes (x2 < x1 or y2 < y1) have area 0."""
     boxes = np.asarray(boxes)
     return np.clip(boxes[..., 2] - boxes[..., 0], 0, None) * np.clip(boxes[..., 3] - boxes[..., 1], 0, None)
-
-
-def box_iou(boxes: np.ndarray, box: np.ndarray) -> np.ndarray:
-    """IoU of each of (N, 4) `boxes` with a single (4,) `box` -> (N,) float32."""
-    boxes = np.asarray(boxes, dtype=np.float32).reshape(-1, 4)
-    box = np.asarray(box, dtype=np.float32)
-    iw = np.clip(np.minimum(boxes[:, 2], box[2]) - np.maximum(boxes[:, 0], box[0]), 0, None)
-    ih = np.clip(np.minimum(boxes[:, 3], box[3]) - np.maximum(boxes[:, 1], box[1]), 0, None)
-    inter = iw * ih
-    union = box_area(boxes) + box_area(box) - inter
-    return np.divide(inter, union, out=np.zeros_like(inter), where=union > 0)
 
 
 def apply_affine(matrix: np.ndarray, points: np.ndarray) -> np.ndarray:
@@ -112,14 +84,23 @@ def crop_square(
 
 
 
-def normalize_landmarks(landmarks: dict[str, np.ndarray]) -> NormalizedLandmarks:
-    c_r = landmarks["eye_r_center"][:2]
-    c_l = landmarks["eye_l_center"][:2]
+def normalize_landmarks(
+    landmarks: dict[str, np.ndarray], ref_r: str = "pupil_r", ref_l: str = "pupil_l"
+) -> NormalizedLandmarks:
+    """Map named landmarks into the frame where `ref_r` is at (-0.5, 0) and `ref_l` at (0.5, 0).
+
+    The similarity transform removes translation, roll and scale; lengths come out in units of
+    the `ref_r`-`ref_l` distance (`ipd_px` pixels). Only the first two coordinates of each point
+    are used. `ref_r` / `ref_l` are the subject's right / left. Raises ValueError if the two
+    references are less than 1 px apart, or if the roll exceeds 60 degrees (usually swapped sides).
+    """
+    c_r = landmarks[ref_r][:2]
+    c_l = landmarks[ref_l][:2]
     c = (c_r + c_l) / 2
     v = c_l - c_r
     ipd = float(np.linalg.norm(v))
     if ipd < 1.0:
-        raise ValueError(f"degenerate eye centers, ipd={ipd:.3f}px")
+        raise ValueError(f"degenerate reference points {ref_r!r}/{ref_l!r}, ipd={ipd:.3f}px")
 
     cos_psi, sin_psi = v / ipd
     R = np.array([[cos_psi, sin_psi],

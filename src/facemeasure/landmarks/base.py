@@ -8,7 +8,7 @@ from ..validation import check_image
 
 class LandmarkModel(ABC):
     schema: str
-    """Point layout of the returned `Landmarks` (e.g. "ibug68"); must be a key of `schemas.SCHEMA_NUM_POINTS`."""
+    """Point layout of the returned `Landmarks`; must be a key of `schemas.SCHEMA_NUM_POINTS`."""
 
     def predict(self, image: np.ndarray, detection: Detection) -> Landmarks:
         """Landmarks of the face `detection` in RGB uint8 (H, W, 3) `image`, in `image` pixels."""

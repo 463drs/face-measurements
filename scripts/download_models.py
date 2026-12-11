@@ -1,4 +1,4 @@
-"""Download model weights pinned to a source commit and verify their SHA-256.
+"""Download model weights from pinned URLs and verify their SHA-256.
 
 Usage (from the project root):
     python -m scripts.download_models            # all models
@@ -10,8 +10,11 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+from facemeasure.config import PROJECT_ROOT
 from facemeasure.detectors.yunet import DEFAULT_MODEL_PATH as YUNET_PATH
-from facemeasure.landmarks.face_alignment import DEFAULT_WEIGHTS_PATH as FAN2D_PATH
+
+# No landmarker wrapper yet; it should import this path once it exists.
+FACE_LANDMARKER_PATH = PROJECT_ROOT / "models" / "face_landmarker.task"
 
 
 @dataclass(frozen=True)
@@ -34,12 +37,14 @@ MODELS = {
         sha256="8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
         path=YUNET_PATH,
     ),
-    # Same URL as face-alignment 1.5.0 (`face_alignment.api.models_urls["2DFAN-4"]`); the file name
-    # carries the first 10 hex digits of its sha256.
-    "fan2d": ModelFile(
-        url="https://www.adrianbulat.com/downloads/python-fan/2DFAN4-11f355bf06.pth.tar",
-        sha256="11f355bf0693120222f5955ce3f9dc8fb5763ebb30a47d7906e509490d32e4aa",
-        path=FAN2D_PATH,
+    # Versioned path ("1"); identical to ".../float16/latest/" as of 2026-12-11.
+    "face_landmarker": ModelFile(
+        url=(
+            "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/"
+            "float16/1/face_landmarker.task"
+        ),
+        sha256="64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+        path=FACE_LANDMARKER_PATH,
     ),
 }
 

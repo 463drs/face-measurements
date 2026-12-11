@@ -1,5 +1,4 @@
 from .config import ComponentConfig, Config, DataConfig, RunConfig, load_config
-from .data import FaceDataset, Sample, write_parquet
 from .structures import CropResult, Detection, Landmarks, Selection, SelectionStatus
 from .detectors import Detector
 from .landmarks import LandmarkModel
@@ -21,12 +20,10 @@ __all__ = [
     "DataConfig",
     "Detection",
     "Detector",
-    "FaceDataset",
     "LANDMARK_MODELS",
     "LandmarkModel",
     "Landmarks",
     "RunConfig",
-    "Sample",
     "Selection",
     "SelectionStatus",
     "TARGET_SELECTORS",
@@ -35,5 +32,4 @@ __all__ = [
     "build_landmark_model",
     "build_selector",
     "load_config",
-    "write_parquet",
 ]

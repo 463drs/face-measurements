@@ -44,7 +44,7 @@ class Config(_Strict):
 
 
 def load_config(name: str | Path) -> Config:
-    """Load a config by name (`"300w_fan"` -> `config/300w_fan.yaml`) or by path to a .yaml file."""
+    """Load a config by name (`"x"` -> `config/x.yaml`) or by path to a .yaml file."""
     path = Path(name)
     if path.suffix not in (".yaml", ".yml"):
         path = CONFIG_DIR / f"{name}.yaml"

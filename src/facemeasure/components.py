@@ -1,7 +1,7 @@
 """Component registries: config name -> "module:attr", imported only when the component is built.
 
-Lazy on purpose: `import facemeasure` (config, data, detectors) must not load torch, which only the
-landmark models need.
+Lazy on purpose: `import facemeasure` must not load heavy model runtimes until a component that needs
+them is built.
 """
 import functools
 import inspect
@@ -13,12 +13,9 @@ DETECTORS = {
     "yunet": "facemeasure.detectors.yunet:YuNetDetector",
 }
 
-LANDMARK_MODELS = {
-    "face_alignment": "facemeasure.landmarks.face_alignment:FaceAlignmentModel",
-}
+LANDMARK_MODELS: dict[str, str] = {}
 
 TARGET_SELECTORS = {
-    "gt_match": "facemeasure.selectors:gt_match",
     "largest_face": "facemeasure.selectors:largest_face",
 }
 

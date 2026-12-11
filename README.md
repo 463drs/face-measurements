@@ -15,26 +15,17 @@ Pipeline:
     9. Plausibility check of the result: adult PD range, camera distance.
 
 Used datasets:
-- 300W for first-time calibration
-- Columbia Gaze Data set as ground truth for PD metrics
+- Columbia Gaze Data Set as ground truth for PD metrics
 
 ## Setup
 
 ```bash
-# 1. PyTorch first, matching your hardware (see https://pytorch.org/get-started/locally/), e.g. CPU only:
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-# 2. The `facemeasure` package with the FAN landmark model, as an editable install:
-pip install -e ".[landmarks]"
-# 3. Model weights into models/ (checksum-verified):
+# 1. The `facemeasure` package (with MediaPipe), as an editable install:
+pip install -e .
+# 2. Model weights into models/ (checksum-verified): YuNet face detector and MediaPipe Face Landmarker:
 python -m scripts.download_models
 
-
-# (optional) Columbia Gaze Data set
-Can be downloaded from https://www.cs.columbia.edu/CAVE/databases/columbia_gaze/
-Move core folder into data/raw
-python -m scripts.prepare_ColumbiaGaze
-# (optional) 300W test set into data/raw/300W_FIXED, then convert it to data/processed/300w.parquet:
-pip install -e ".[data]"
-python -m scripts.download_300w
-python -m scripts.prepare_300w
+# (optional) Columbia Gaze Data Set, for evaluation:
+# download from https://www.cs.columbia.edu/CAVE/databases/columbia_gaze/
+# and move its core folder into data/raw/
 ```
