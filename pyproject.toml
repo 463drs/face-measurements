@@ -7,8 +7,6 @@ name = "facemeasure"
 version = "0.1.0"
 description = "Measuring face features using computer vision methods."
 requires-python = ">=3.11"
-# torch is deliberately not listed: install the build matching the machine first (see README).
-# face-alignment requires torch too, so pip would fetch a default (CPU) build if it is missing.
 dependencies = [
     "numpy",
     "opencv-python",
@@ -17,10 +15,12 @@ dependencies = [
     "pyyaml",
     "pydantic",
     "matplotlib",
-    "face-alignment==1.5.0",
 ]
 
 [project.optional-dependencies]
+# torch is deliberately not listed: install the build matching the machine first (see README),
+# otherwise face-alignment makes pip fetch a default build.
+landmarks = ["face-alignment==1.5.0"]
 # Only for scripts/download_300w.py (Activeloop Hub needs deeplake 3.x): pip install -e ".[data]"
 data = ["deeplake<4"]
 dev = ["pytest"]
@@ -31,3 +31,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "models: needs torch and model weights in models/ (CI deselects with -m 'not models')",
+]

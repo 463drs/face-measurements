@@ -16,6 +16,14 @@ of writing; "pending" means decided but not applied yet. Experiment scripts and 
 - Evidence: first 50 images, GT 1-based: mean NME 5.99% (195) vs 6.90% (165), median 5.47% vs 6.20%; GT as stored: 6.46% vs 7.43%.
 - Source: `scripts/experiments/bias_exp.py`, output before the GT fix `scripts/experiments/results/bias50.txt`.
 
+## 2026-12-07: First face measurements, in IPD units (`facemeasure/measurements.py`)
+- What: `mouth_width`, `nose_width`, `eye_r_width`, `eye_l_width`, `inner_canthal_distance`; Euclidean distances between named ibug68 points in the normalized frame (`normalize_landmarks`). A missing point gives NaN for that measurement.
+- IPD = distance between the eye-contour centers (mean of 36–41 / 42–47); ibug68 has no pupils, so this is not the anatomical interpupillary distance.
+- Mouth width uses the outer corners (48–54), not the inner ones (60–64).
+- `nose_width` is approximate: ibug68 has no alar points, and 31/35 are the lower nostril edges, so it underestimates the true alar width.
+- Coupling: each eye center lies roughly midway between its corners, so IPD ≈ ICD + mean eye width (mean 300W shape: 0.53 + 0.46). In IPD units, ICD and eye widths are not independent. IPD stays the only reference anyway: outer canthal distance has the same coupling (ex–ex = ICD + 2·eye width) and face width is too noisy. A future "eye spacing" feature would be ICD / eye width.
+- Reference values on the mean 300W shape: mouth 0.94, nose 0.55, eyes 0.46 / 0.46, ICD 0.53 (`tests/test_measurements.py`).
+
 ## Open questions
 - **Multi-scale YuNet** (scales `[1.0, 0.5]`): retrying at half size when nothing passes 0.6 recovered 3 of the 5 failures (00534, 00242, 00357) at scores 0.78–0.90; 00101 and 00413 still fail. Not implemented.
 - **Tune crop_scale on a separate set** (300W train subsets: LFPW / HELEN / AFW trainsets) instead of the test images it is evaluated on.
