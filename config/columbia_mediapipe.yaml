@@ -1,0 +1,17 @@
+data:
+  paths:
+    - data/raw/Columbia Gaze Data Set
+
+detector:
+  name: yunet
+  params:
+    max_side: 640
+
+landmark_model:
+  name: face_landmarker
+
+target_selector:
+  name: largest_face
+
+run:
+  name: columbia_mediapipe

@@ -1,0 +1,24 @@
+# Subjects wearing eyeglasses in the frontal images: one 4-digit subject id per line (e.g. 0012);
+
+0055
+0050
+0046
+0043
+0041
+0039
+0037
+0036
+0034
+0032
+0028
+0026
+0025
+0023
+0022
+0017
+0016
+0012
+0011
+0010
+0008
+0001

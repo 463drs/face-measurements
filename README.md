@@ -24,8 +24,7 @@ Used datasets:
 pip install -e .
 # 2. Model weights into models/ (checksum-verified): YuNet face detector and MediaPipe Face Landmarker:
 python -m scripts.download_models
-
-# (optional) Columbia Gaze Data Set, for evaluation:
-# download from https://www.cs.columbia.edu/CAVE/databases/columbia_gaze/
-# and move its core folder into data/raw/
 ```
+
+Columbia Gaze Data Set, for evaluation:
+    - download from https://www.cs.columbia.edu/CAVE/databases/columbia_gaze/ and move its core folder into data/raw/
