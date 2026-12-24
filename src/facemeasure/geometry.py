@@ -27,14 +27,16 @@ def crop_square(
     scale: float = 1.25,
     size_mode: Literal["max", "sum"] = "max",
     center_shift_y: float = 0.0,
+    roll_deg: float = 0.0,
     output_size: int = 256,
     interpolation: int = cv2.INTER_LINEAR,
     border_value: float = 0,
 ) -> CropResult:
     """Cut a square around `box` and resize it to `output_size` x `output_size`.
 
-    The square is centered on the box center, shifted vertically by `center_shift_y * h`
-    (negative moves it up), and has side `scale * face_size` source pixels, where
+    The square is centered on the box center, shifted by `center_shift_y * h` along its own
+    vertical axis (negative moves it up), rotated by `roll_deg` (positive: the subject's left
+    eye is lower in the image, upright in the crop), and has side `scale * face_size` source pixels, where
     face_size is `max(w, h)` ("max") or `w + h` ("sum"). Scaling is isotropic. Integer
     coordinates are pixel centers (OpenCV convention): the square's center maps to
     `((output_size - 1) / 2, (output_size - 1) / 2)`. Parts of the square outside the
@@ -62,14 +64,16 @@ def crop_square(
     elif size_mode == "sum":
         face_size = w + h
 
-    cx = (x1 + x2) / 2
-    cy = (y1 + y2) / 2 + center_shift_y * h
+    roll = np.radians(roll_deg)
+    cos, sin = np.cos(roll), np.sin(roll)
+    cx = (x1 + x2) / 2 - sin * center_shift_y * h
+    cy = (y1 + y2) / 2 + cos * center_shift_y * h
     side = scale * face_size
     s = output_size / side
     c_out = (output_size - 1) / 2
 
-    matrix = np.array([[s, 0.0, c_out - s * cx],
-                       [0.0, s, c_out - s * cy]], dtype=np.float64)
+    matrix = np.array([[s * cos, s * sin, c_out - s * (cos * cx + sin * cy)],
+                       [-s * sin, s * cos, c_out - s * (cos * cy - sin * cx)]], dtype=np.float64)
     inverse = cv2.invertAffineTransform(matrix).astype(np.float64)
 
     # A bare scalar borderValue only fills the first channel in OpenCV; broadcast it.
