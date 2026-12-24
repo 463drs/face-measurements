@@ -6,7 +6,7 @@ Pipeline:
 
     1. Face detection.
     2. Early rejection before landmarks: image quality, single face, minimum face size, not cropped.
-    3. Landmarks, including iris (MediaPipe Face Landmarker).
+    3. Landmarks, including iris (Face Mesh V2 network in ONNX Runtime).
     4. Early rejection after landmarks: pose, eye state, gaze, eyeglasses, iris resolution and asymmetry.
     5. Normalisation by pupil centres.
     6. Metric scale from iris diameter.
@@ -20,10 +20,11 @@ Used datasets:
 ## Setup
 
 ```bash
-# 1. The `facemeasure` package (with MediaPipe), as an editable install:
+# 1. The `facemeasure` package, as an editable install:
 pip install -e .
-# 2. Model weights into models/ (checksum-verified): YuNet face detector and MediaPipe Face Landmarker:
+# 2. Model weights into models/ (checksum-verified): YuNet face detector and the Face Mesh source file:
 python -m scripts.download_models
+# 3. Convert Face Mesh to ONNX in a separate environment: see scripts/export_facemesh_onnx.py
 ```
 
 Columbia Gaze Data Set, for evaluation:
