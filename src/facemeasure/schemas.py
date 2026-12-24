@@ -9,6 +9,30 @@ import numpy as np
 
 SCHEMA_NUM_POINTS: dict[str, int] = {
     "yunet5": 5,
+    "facemesh478": 478,
+}
+
+FACEMESH478_NAMES: dict[str, int] = {
+    "pupil_r": 468,
+    "pupil_l": 473,
+    # The top and bottom iris points (470, 472, 475, 477) are left out: eyelids usually hide them.
+    "iris_nasal_r": 469,
+    "iris_temporal_r": 471,
+    "iris_nasal_l": 476,
+    "iris_temporal_l": 474,
+    "eye_inner_r": 133,
+    "eye_outer_r": 33,
+    "eye_inner_l": 362,
+    "eye_outer_l": 263,
+    "eyelid_upper_r": 159,
+    "eyelid_lower_r": 145,
+    "eyelid_upper_l": 386,
+    "eyelid_lower_l": 374,
+    "nose_bridge": 168,
+    "nose_tip": 1,
+    "mouth_corner_r": 61,
+    "mouth_corner_l": 291,
+    "chin": 152,
 }
 
 
