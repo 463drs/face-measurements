@@ -13,7 +13,9 @@ DETECTORS = {
     "yunet": "facemeasure.detectors.yunet:YuNetDetector",
 }
 
-LANDMARK_MODELS: dict[str, str] = {}
+LANDMARK_MODELS = {
+    "facemesh": "facemeasure.landmarks.facemesh:FaceMeshModel",
+}
 
 TARGET_SELECTORS = {
     "largest_face": "facemeasure.selectors:largest_face",
