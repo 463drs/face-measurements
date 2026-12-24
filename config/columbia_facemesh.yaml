@@ -8,10 +8,10 @@ detector:
     max_side: 640
 
 landmark_model:
-  name: face_landmarker
+  name: facemesh
 
 target_selector:
   name: largest_face
 
 run:
-  name: columbia_mediapipe
+  name: columbia_facemesh
