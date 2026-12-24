@@ -29,9 +29,20 @@ measurements are in original coordinates.
 
 ## 2026-12-11: Normalise by pupil centres
 Eye-contour centres are not pupils. `normalize_landmarks` now takes the reference keys as
-parameters (default `pupil_r` / `pupil_l`). Pending: confirm on several Columbia images
-that MediaPipe point 468 is the subject's right eye.
+parameters (default `pupil_r` / `pupil_l`). Confirmed on 32 frontal Columbia images:
+point 468 is the subject's right pupil, 473 the left.
 
 ## 2026-12-11: opencv-contrib-python instead of opencv-python
 mediapipe 1.3.0 requires the contrib build, and the two packages overwrite each other in
 `cv2/`. YuNet gives identical detections with either build (20 images, max difference 0.0).
+
+## 2026-12-24: Face Mesh weights in ONNX Runtime, no MediaPipe library
+The target is a C++ pipeline on ONNX Runtime, and MediaPipe hides its own detector and crop that
+C++ would not have. Only its landmark network is kept, converted to ONNX. This replaces the
+MediaPipe parts of the 2026-12-11 decisions; opencv-python is back instead of the contrib build.
+
+- Crop: one bilinear `warpAffine` to 256x256, eye line horizontal, side 1.2x the YuNet box, centre
+  5% of the box height lower. Tuned to match MediaPipe; on 56 frontal Columbia images pupil distance
+  differs by -0.02 ± 0.98%, iris diameter by +0.87 ± 1.80%.
+- The iris is only ~13 px at the network input, whatever the photo resolution. If the scale is too
+  noisy, refine the iris edge on the original pixels.
