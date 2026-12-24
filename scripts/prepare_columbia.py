@@ -18,7 +18,7 @@ from facemeasure.config import PROJECT_ROOT
 
 log = logging.getLogger("prepare_columbia")
 
-DEFAULT_ROOT = PROJECT_ROOT / "data" / "raw" / "columbia_gaze"
+DEFAULT_ROOT = PROJECT_ROOT / "data" / "raw" / "Columbia Gaze Data Set"
 DEFAULT_GLASSES = PROJECT_ROOT / "data" / "annotations" / "columbia_glasses.txt"
 DEFAULT_OUT = PROJECT_ROOT / "data" / "processed" / "columbia_manifest.csv"
 
