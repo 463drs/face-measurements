@@ -35,6 +35,12 @@ FACEMESH478_NAMES: dict[str, int] = {
     "chin": 152,
 }
 
+# Closed outline of the visible eye: outer corner, upper lid, inner corner, lower lid.
+FACEMESH478_EYE_CONTOURS: dict[str, tuple[int, ...]] = {
+    "r": (33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7),
+    "l": (263, 466, 388, 387, 386, 385, 384, 398, 362, 382, 381, 380, 374, 373, 390, 249),
+}
+
 
 def num_points(schema: str) -> int:
     """Number of points in `schema`; raises KeyError for an unknown schema."""
