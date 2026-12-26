@@ -62,3 +62,19 @@ so they need a second look on phone photos.
 - If the iris edge is not found the photo is rejected; the network iris gives a PD 7.5 mm too small.
 - Monocular PD is not returned: it shifts by about 0.5 mm per degree of yaw.
 - Not checked yet: glasses, blur, closed eyes, gaze direction. Eye convergence is not corrected.
+
+## 2026-12-26: Synthetic faces with exact PD
+Columbia has no true PD, so the error of the algorithm itself is measured on faces rendered in Blender (MPFB).
+- Git keeps the recipe and the truth (`data/synthetic/SERIES/truth.csv`), not the images.
+- First series, `clean`: 30 frontal faces in ideal conditions. The pipeline is off by 0.58 mm on average (max 2.08);
+  27 of 30 are measured. The 3 rejected ones share dark skin and the same eyelashes, cause not known yet.
+- With the pupils taken from the fitted iris circles instead of the network the mean error is 0.29 mm (max 0.60).
+  Pending: check it on Columbia before changing the pipeline.
+- Pitch reads about -11° on these faces against -4° on Columbia, so they cannot be used to set the pitch limit.
+- Second series, `mixed`: 49 photos where distance, head turn, camera, light, background, hair, blur, noise and JPEG all
+  vary at once. Mean error 0.68 mm on the 41 measured, 39 of them within 1.5 mm; blur, noise, white balance and JPEG
+  change it by only 0.02 mm.
+- The largest error there is 3.39 mm: a bright iris rim makes both irises look 5% smaller, which no check catches.
+- 8 of 49 are rejected: 3 for a small iris, 1 for a mismatch, 4 because the edge of a large enough iris was not found.
+- On `mixed` the pupils from the fitted circles give 0.48 mm on average (max 2.92).
+- Hairstyles that cover an eye are left out: those photos were always rejected and showed nothing new.

@@ -2,6 +2,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/synthetic/*/images/
+data/synthetic/*/renders/
 *.pyc
 *.vscode
 models/*

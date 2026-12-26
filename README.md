@@ -16,6 +16,7 @@ Pipeline:
 
 Used datasets:
 - Columbia Gaze Data Set as ground truth for PD metrics
+- Synthetic faces rendered in Blender with exactly known PD: `data/synthetic/README.md`
 
 ## Setup
 
