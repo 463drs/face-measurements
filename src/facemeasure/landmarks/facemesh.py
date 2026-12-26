@@ -7,7 +7,7 @@ import onnxruntime as ort
 from ..config import PROJECT_ROOT
 from ..geometry import apply_affine, crop_square
 from ..structures import Detection, Landmarks
-from .base import LandmarkModel
+from .base import LandmarkModel, NoFaceError
 
 # Built by scripts/export_facemesh_onnx.py.
 DEFAULT_MODEL_PATH = PROJECT_ROOT / "models" / "face_landmarks_detector.onnx"
@@ -56,9 +56,11 @@ class FaceMeshModel(LandmarkModel):
         points, face_logit, _ = self._session.run(None, {self._input_name: tensor})
         logit = float(face_logit.item())
         if logit <= self.min_face_logit:
-            raise RuntimeError(f"no face in the crop (logit {logit:.1f})")
+            raise NoFaceError(f"no face in the crop (logit {logit:.1f})")
 
-        in_crop = points.reshape(-1, 3)[:, :2]  # x, y in crop pixels; z is relative depth
+        in_crop = points.reshape(-1, 3)  # crop pixels; z is relative depth
+        crop_px = np.sqrt(np.linalg.det(crop.inverse[:, :2]))
         return Landmarks(
-            points=apply_affine(crop.inverse, in_crop).astype(np.float32), schema=self.schema, crop=crop,
+            points=apply_affine(crop.inverse, in_crop[:, :2]).astype(np.float32), schema=self.schema, crop=crop,
+            depth=(in_crop[:, 2] * crop_px).astype(np.float32),
         )

@@ -1,3 +1,3 @@
-from .base import LandmarkModel
+from .base import LandmarkModel, NoFaceError
 
-__all__ = ["LandmarkModel"]
+__all__ = ["LandmarkModel", "NoFaceError"]

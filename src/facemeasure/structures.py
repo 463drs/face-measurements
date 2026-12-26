@@ -76,6 +76,8 @@ class Landmarks:
     """(N,) float32 per-point confidence (scale is model-specific); None if unsupported."""
     crop: CropResult | None = None
     """The crop the model ran on, for debugging/visualization; None if the model doesn't expose it."""
+    depth: np.ndarray | None = None
+    """(N,) float32 relative depth on the same pixel scale as `points`, smaller is closer; None if unsupported."""
 
     def __post_init__(self):
         n = num_points(self.schema)
@@ -94,6 +96,13 @@ class Landmarks:
                                  f"got {getattr(sc, 'shape', type(sc).__name__)}")
             if not np.isfinite(sc).all():
                 raise ValueError("scores contain non-finite values")
+        depth = self.depth
+        if depth is not None:
+            if not isinstance(depth, np.ndarray) or depth.shape != (n,):
+                raise ValueError(f"depth must be an ndarray of shape ({n},), "
+                                 f"got {getattr(depth, 'shape', type(depth).__name__)}")
+            if not np.isfinite(depth).all():
+                raise ValueError("depth contains non-finite values")
 
 @dataclass(frozen=True)
 class NormalizedLandmarks:

@@ -3,6 +3,8 @@ from .structures import CropResult, Detection, Landmarks, Selection, SelectionSt
 from .detectors import Detector
 from .landmarks import LandmarkModel
 from .selectors import TargetSelector
+from .pipeline import PdLimits, PdResult, RejectReason, measure_pd
+from .pose import HeadPose, estimate_pose
 from .components import (
     DETECTORS,
     LANDMARK_MODELS,
@@ -20,9 +22,13 @@ __all__ = [
     "DataConfig",
     "Detection",
     "Detector",
+    "HeadPose",
     "LANDMARK_MODELS",
     "LandmarkModel",
     "Landmarks",
+    "PdLimits",
+    "PdResult",
+    "RejectReason",
     "RunConfig",
     "Selection",
     "SelectionStatus",
@@ -31,5 +37,7 @@ __all__ = [
     "build_detector",
     "build_landmark_model",
     "build_selector",
+    "estimate_pose",
     "load_config",
+    "measure_pd",
 ]

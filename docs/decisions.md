@@ -46,3 +46,19 @@ MediaPipe parts of the 2026-12-11 decisions; opencv-python is back instead of th
   differs by -0.02 ± 0.98%, iris diameter by +0.87 ± 1.80%.
 - The iris is only ~13 px at the network input, whatever the photo resolution. If the scale is too
   noisy, refine the iris edge on the original pixels.
+
+## 2026-12-25: Head pose from Face Mesh depth, first rejection limits
+`measure_pd` is the single entry point and the reference for the C++ port. A bad photo returns a
+reject reason. Limits were chosen on the same Columbia photos they were checked on (54 people, gaze 0),
+so they need a second look on phone photos.
+
+- Yaw comes from the 3D line through the outer eye corners and the mouth corners; no solvePnP. At head
+  poses 0 / ±15 / ±30° it gives -1.0 ± 2.5, -15.6 ± 2.9 / 13.8 ± 3.4, -27.2 ± 3.3 / 24.5 ± 3.4°.
+- Yaw limit 10°: passes all 54 frontal photos, 8 of 108 at 15° and none at 30°. PD is divided by cos(yaw).
+- Pitch limit 25° and roll limit 45° are only coarse guards: Columbia has no such poses.
+- Iris at least 30 px: on frontal photos downscaled to that size PD changes by at most 0.8% without glasses and
+  1.6% with them. Real small photos are noisier than downscaled ones.
+- Iris diameters within 5% of each other and PD in 50-80 mm: guards, they reject none of the frontal photos.
+- If the iris edge is not found the photo is rejected; the network iris gives a PD 7.5 mm too small.
+- Monocular PD is not returned: it shifts by about 0.5 mm per degree of yaw.
+- Not checked yet: glasses, blur, closed eyes, gaze direction. Eye convergence is not corrected.

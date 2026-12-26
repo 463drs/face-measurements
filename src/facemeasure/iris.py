@@ -11,6 +11,10 @@ MIN_EDGE_FRACTION = 0.7
 MIN_EDGE_STEP = 10.0  # brightness levels across the edge; weaker steps are not an iris edge
 
 
+class IrisNotFoundError(RuntimeError):
+    """The iris edge is covered or too weak to measure."""
+
+
 @dataclass(frozen=True)
 class IrisFit:
     center: np.ndarray
@@ -28,7 +32,7 @@ def fit_iris(
     """Fit the iris in an RGB uint8 image, starting from two opposite, roughly known edge points.
 
     Rays that meet the iris edge outside `eye_contour`, a closed (N, 2) outline of the visible eye, are ignored.
-    Raises RuntimeError if the eyelids leave too few rays, or if fewer than `MIN_EDGE_FRACTION` of the
+    Raises IrisNotFoundError if the eyelids leave too few rays, or if fewer than `MIN_EDGE_FRACTION` of the
     remaining ones agree on one circle.
     """
     left, right = sorted((np.asarray(edge_a, dtype=np.float64), np.asarray(edge_b, dtype=np.float64)),
@@ -41,7 +45,7 @@ def fit_iris(
     for r_min, r_max in ((0.6, 1.25), (0.8, 1.2)):
         visible = _visible_rays(center, radius, directions, eye_contour)
         if visible.sum(axis=1).min() < MIN_RAYS_PER_SIDE:
-            raise RuntimeError("iris edge not found: covered by the eyelids")
+            raise IrisNotFoundError("iris edge not found: covered by the eyelids")
         points, clear = _edge_points(image, center, directions, r_min * radius, r_max * radius)
         points = points[clear & visible]
         fraction = len(points) / visible.sum()
@@ -49,7 +53,7 @@ def fit_iris(
             center, radius, on_circle = _fit_circle(points)
             fraction = float(on_circle.sum() / visible.sum())
         if fraction < MIN_EDGE_FRACTION:
-            raise RuntimeError(f"iris edge not found: only {fraction:.0%} of the rays agree")
+            raise IrisNotFoundError(f"iris edge not found: only {fraction:.0%} of the rays agree")
     return IrisFit(center=center, diameter_px=2 * radius, edge_points=points[on_circle], edge_fraction=fraction)
 
 

@@ -33,6 +33,7 @@ FACEMESH478_NAMES: dict[str, int] = {
     "mouth_corner_r": 61,
     "mouth_corner_l": 291,
     "chin": 152,
+    "forehead": 10,
 }
 
 # Closed outline of the visible eye: outer corner, upper lid, inner corner, lower lid.

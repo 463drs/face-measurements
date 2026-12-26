@@ -6,6 +6,10 @@ from ..structures import Detection, Landmarks
 from ..validation import check_image
 
 
+class NoFaceError(RuntimeError):
+    """The landmark model does not see a face in the detection it was given."""
+
+
 class LandmarkModel(ABC):
     schema: str
     """Point layout of the returned `Landmarks`; must be a key of `schemas.SCHEMA_NUM_POINTS`."""
